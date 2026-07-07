@@ -1,0 +1,73 @@
+spring:
+  application:
+    name: ai-devops-incident-assistant
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:local}
+
+server:
+  port: ${SERVER_PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      show-details: when_authorized
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
+    tagsSorter: alpha
+
+# JWT settings shared across profiles. The secret below is a LOCAL DEV
+# DEFAULT ONLY — application-prod.yml requires JWT_SECRET to be supplied
+# via environment variable with no fallback, so prod fails fast if it's missing.
+app:
+  jwt:
+    secret: ${JWT_SECRET:dev-only-super-secret-change-me-please-1234567890}
+    access-token-expiration-ms: ${JWT_ACCESS_EXPIRATION_MS:900000}      # 15 minutes
+    refresh-token-expiration-ms: ${JWT_REFRESH_EXPIRATION_MS:604800000} # 7 days
+
+  # CORS (audit fix): needed so `ng serve` on :4200 can call the API on :8080
+  # directly during local frontend development. The Docker Compose path
+  # doesn't strictly need this (nginx proxies same-origin) but this must
+  # still work when the frontend is run outside Docker against a local backend.
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200}
+
+  # AI analysis provider (Phase 4). No default api-key on purpose: analysis
+  # simply fails gracefully (AiStatus.FAILED) until one is configured.
+  ai:
+    provider: ${AI_PROVIDER:openai}
+    api-key: ${OPENAI_API_KEY:}
+    base-url: ${OPENAI_BASE_URL:https://api.openai.com/v1}
+    model: ${OPENAI_MODEL:gpt-4o-mini}
+    timeout-ms: ${AI_TIMEOUT_MS:15000}
+    max-log-excerpt-chars: ${AI_MAX_LOG_EXCERPT_CHARS:4000}
+
+  # Critical-incident email recipients (Phase 4), comma-separated.
+  notification:
+    critical-alert-recipients: ${NOTIFICATION_RECIPIENTS:}
+
+  # Log anomaly detection thresholds (Phase 4).
+  detection:
+    repeated-failure-threshold: ${REPEATED_FAILURE_THRESHOLD:3}
+    repeated-failure-window-minutes: ${REPEATED_FAILURE_WINDOW_MINUTES:5}
+    latency-threshold-ms: ${LATENCY_THRESHOLD_MS:2000}
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} %-5level [%thread] [%X{requestId}] %logger{36} - %msg%n"

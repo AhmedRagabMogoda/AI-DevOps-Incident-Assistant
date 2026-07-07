@@ -1,0 +1,61 @@
+.notifications__header {
+  margin-bottom: 20px;
+}
+
+.notifications__header h1 {
+  margin: 0 0 4px;
+  font-size: 20px;
+}
+
+.notifications__header p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.notifications__table-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.notifications__table-card .table {
+  margin: 0;
+}
+
+.notifications__table-card th,
+.notifications__table-card td {
+  padding-left: 20px;
+  padding-right: 20px;
+}
+
+.notif-status {
+  font-size: 11px;
+  font-weight: 700;
+  color: #4ade80;
+}
+
+.notif-status--failed {
+  color: #ff6b6b;
+}
+
+.notifications__error {
+  margin-left: 6px;
+  cursor: help;
+}
+
+.notifications__empty,
+.notifications__loading {
+  text-align: center;
+  color: var(--text-muted);
+  padding: 40px 0;
+}
+
+.notifications__pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 16px 20px;
+  font-size: 13px;
+  color: var(--text-muted);
+}

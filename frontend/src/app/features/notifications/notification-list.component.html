@@ -1,0 +1,45 @@
+<div class="notifications">
+  <header class="notifications__header">
+    <h1>Email History</h1>
+    <p>Delivery log for critical incident alerts</p>
+  </header>
+
+  <div class="card notifications__table-card">
+    <table class="table" *ngIf="!loading(); else loadingState">
+      <thead>
+        <tr>
+          <th>Incident</th>
+          <th>Channel</th>
+          <th>Status</th>
+          <th>Sent At</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let n of page()?.content" [routerLink]="['/incidents', n.incidentId]">
+          <td>{{ n.incidentTitle }}</td>
+          <td>{{ n.channel }}</td>
+          <td>
+            <span class="notif-status" [class.notif-status--failed]="n.status === 'FAILED'">
+              {{ n.status }}
+            </span>
+            <span class="notifications__error" *ngIf="n.errorMessage" [title]="n.errorMessage">&#9888;</span>
+          </td>
+          <td>{{ n.sentAt | date: 'short' }}</td>
+        </tr>
+        <tr *ngIf="!page()?.content?.length">
+          <td colspan="4" class="notifications__empty">No notifications sent yet.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <ng-template #loadingState>
+      <div class="notifications__loading">Loading email history...</div>
+    </ng-template>
+
+    <div class="notifications__pagination" *ngIf="page() as p">
+      <button class="btn btn--secondary" [disabled]="p.page === 0" (click)="goToPage(p.page - 1)">Previous</button>
+      <span>Page {{ p.page + 1 }} of {{ p.totalPages || 1 }}</span>
+      <button class="btn btn--secondary" [disabled]="p.last" (click)="goToPage(p.page + 1)">Next</button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,37 @@
+<div class="auth">
+  <div class="auth__panel card">
+    <div class="auth__brand">
+      <span class="auth__brand-mark">AI</span>
+      <h1>AI DevOps Incident Assistant</h1>
+    </div>
+
+    <p class="auth__subtitle">Create your account</p>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" class="auth__form">
+      <label class="auth__label">
+        Full name
+        <input class="input" type="text" formControlName="fullName" placeholder="Ahmed Ragab" />
+      </label>
+
+      <label class="auth__label">
+        Email
+        <input class="input" type="email" formControlName="email" placeholder="you@company.com" />
+      </label>
+
+      <label class="auth__label">
+        Password
+        <input class="input" type="password" formControlName="password" placeholder="At least 8 characters" />
+      </label>
+
+      <p class="auth__error" *ngIf="errorMessage()">{{ errorMessage() }}</p>
+
+      <button class="btn btn--primary auth__submit" type="submit" [disabled]="form.invalid || loading()">
+        {{ loading() ? 'Creating account...' : 'Create account' }}
+      </button>
+    </form>
+
+    <p class="auth__switch">
+      Already have an account? <a routerLink="/login">Sign in</a>
+    </p>
+  </div>
+</div>

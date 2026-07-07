@@ -1,0 +1,73 @@
+<div class="incidents">
+  <header class="incidents__header">
+    <h1>Incidents</h1>
+    <p>Search, filter, and triage detected incidents</p>
+  </header>
+
+  <div class="card incidents__filters">
+    <input
+      class="input"
+      type="text"
+      placeholder="Search title or error type..."
+      [(ngModel)]="search"
+      (keyup.enter)="applyFilters()"
+    />
+
+    <select class="input" [(ngModel)]="severity" (change)="applyFilters()">
+      <option value="">All severities</option>
+      <option *ngFor="let s of severities" [value]="s">{{ s }}</option>
+    </select>
+
+    <select class="input" [(ngModel)]="status" (change)="applyFilters()">
+      <option value="">All statuses</option>
+      <option *ngFor="let s of statuses" [value]="s">{{ formatStatus(s) }}</option>
+    </select>
+
+    <select class="input" [(ngModel)]="serviceId" (change)="applyFilters()">
+      <option value="">All services</option>
+      <option *ngFor="let svc of services()" [value]="svc.id">{{ svc.name }}</option>
+    </select>
+
+    <input class="input" type="date" [(ngModel)]="from" (change)="applyFilters()" title="Detected from" />
+    <input class="input" type="date" [(ngModel)]="to" (change)="applyFilters()" title="Detected to" />
+
+    <button class="btn btn--primary" (click)="applyFilters()">Search</button>
+    <button class="btn btn--secondary" (click)="clearFilters()">Clear</button>
+  </div>
+
+  <div class="card incidents__table-card">
+    <table class="table" *ngIf="!loading(); else loadingRow">
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Service</th>
+          <th>Severity</th>
+          <th>Status</th>
+          <th>Detected</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let incident of page()?.content" (click)="openIncident(incident.id)">
+          <td>{{ incident.title }}</td>
+          <td>{{ incident.serviceName }}</td>
+          <td><app-severity-chip [severity]="incident.severity"></app-severity-chip></td>
+          <td><app-status-badge [status]="incident.status"></app-status-badge></td>
+          <td>{{ incident.detectedAt | date: 'short' }}</td>
+        </tr>
+        <tr *ngIf="!page()?.content?.length">
+          <td colspan="5" class="incidents__empty">No incidents match your filters.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <ng-template #loadingRow>
+      <div class="incidents__loading">Loading incidents...</div>
+    </ng-template>
+
+    <div class="incidents__pagination" *ngIf="page() as p">
+      <button class="btn btn--secondary" [disabled]="p.page === 0" (click)="goToPage(p.page - 1)">Previous</button>
+      <span>Page {{ p.page + 1 }} of {{ p.totalPages || 1 }}</span>
+      <button class="btn btn--secondary" [disabled]="p.last" (click)="goToPage(p.page + 1)">Next</button>
+    </div>
+  </div>
+</div>

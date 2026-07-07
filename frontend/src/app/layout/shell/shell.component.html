@@ -1,0 +1,35 @@
+<div class="shell">
+  <aside class="sidebar">
+    <div class="sidebar__brand">
+      <span class="sidebar__brand-mark">AI</span>
+      <span class="sidebar__brand-text">DevOps Assistant</span>
+    </div>
+
+    <nav class="sidebar__nav">
+      <a routerLink="/dashboard" routerLinkActive="active" class="sidebar__link">
+        <span class="sidebar__icon">&#9670;</span> Dashboard
+      </a>
+      <a routerLink="/incidents" routerLinkActive="active" class="sidebar__link">
+        <span class="sidebar__icon">&#9650;</span> Incidents
+      </a>
+      <a routerLink="/notifications" routerLinkActive="active" class="sidebar__link">
+        <span class="sidebar__icon">&#9993;</span> Email History
+      </a>
+    </nav>
+
+    <div class="sidebar__footer">
+      <div class="sidebar__user" *ngIf="currentUser as user">
+        <div class="sidebar__avatar">{{ user.fullName.charAt(0) }}</div>
+        <div class="sidebar__user-info">
+          <span class="sidebar__user-name">{{ user.fullName }}</span>
+          <span class="sidebar__user-role">{{ user.role }}</span>
+        </div>
+      </div>
+      <button class="sidebar__logout" (click)="logout()">Log out</button>
+    </div>
+  </aside>
+
+  <main class="content">
+    <router-outlet></router-outlet>
+  </main>
+</div>

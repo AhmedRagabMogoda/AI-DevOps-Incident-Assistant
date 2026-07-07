@@ -1,0 +1,32 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/${DB_NAME:devops_assistant}
+    username: ${DB_USERNAME:devops_user}
+    password: ${DB_PASSWORD:devops_pass}
+    driver-class-name: org.postgresql.Driver
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+  # Gmail SMTP (Phase 4). Use a Gmail App Password, not the account password —
+  # requires 2FA enabled on the Google account. If left blank, email sending
+  # simply fails and is recorded as a FAILED Notification row.
+  mail:
+    host: ${GMAIL_SMTP_HOST:smtp.gmail.com}
+    port: ${GMAIL_SMTP_PORT:587}
+    username: ${GMAIL_USERNAME:}
+    password: ${GMAIL_APP_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+          connectiontimeout: 5000
+          timeout: 5000
+
+logging:
+  level:
+    root: INFO
+    com.ahmed.devopsassistant: DEBUG

@@ -1,0 +1,85 @@
+<div class="detail" *ngIf="!loading() && incident() as inc; else loadingState">
+  <button class="btn btn--secondary detail__back" (click)="back()">&larr; Back to incidents</button>
+
+  <header class="detail__header card">
+    <div>
+      <div class="detail__badges">
+        <app-severity-chip [severity]="inc.severity"></app-severity-chip>
+        <app-status-badge [status]="inc.status"></app-status-badge>
+      </div>
+      <h1>{{ inc.title }}</h1>
+      <p class="detail__meta">
+        {{ inc.serviceName }} - Detected {{ inc.detectedAt | date: 'medium' }} - {{ inc.occurrenceCount }} occurrence(s)
+      </p>
+    </div>
+
+    <div class="detail__actions">
+      <button class="btn btn--secondary" [disabled]="inc.status !== 'OPEN' || actionInProgress()" (click)="acknowledge()">
+        Acknowledge
+      </button>
+      <button class="btn btn--primary" [disabled]="inc.status === 'RESOLVED' || actionInProgress()" (click)="resolve()">
+        Resolve
+      </button>
+    </div>
+  </header>
+
+  <div class="detail__grid">
+    <div class="detail__main">
+      <div class="card detail__section" *ngIf="inc.rawLogExcerpt">
+        <h3>Log Excerpt</h3>
+        <pre class="detail__log">{{ inc.rawLogExcerpt }}</pre>
+      </div>
+
+      <div class="card detail__section">
+        <h3>AI Analysis</h3>
+        <ng-container *ngIf="inc.aiAnalysis as ai; else noAnalysis">
+          <div class="detail__ai-status">
+            <span class="detail__ai-status-badge" [class]="'detail__ai-status-badge--' + ai.aiStatus.toLowerCase()">
+              {{ ai.aiStatus }}
+            </span>
+            <app-confidence-gauge *ngIf="ai.confidenceScore != null" [confidence]="ai.confidenceScore"></app-confidence-gauge>
+          </div>
+
+          <ng-container *ngIf="ai.aiStatus === 'COMPLETED'">
+            <h4>Root Cause</h4>
+            <p>{{ ai.rootCause }}</p>
+            <h4>Summary</h4>
+            <p>{{ ai.summary }}</p>
+            <h4>Suggested Solution</h4>
+            <p>{{ ai.suggestedSolution }}</p>
+            <span class="detail__classification" *ngIf="ai.classification">{{ ai.classification }}</span>
+          </ng-container>
+
+          <p *ngIf="ai.aiStatus === 'PENDING'" class="detail__muted">Analysis in progress...</p>
+          <p *ngIf="ai.aiStatus === 'FAILED'" class="detail__muted">{{ ai.summary }}</p>
+        </ng-container>
+        <ng-template #noAnalysis>
+          <p class="detail__muted">No AI analysis available for this incident.</p>
+        </ng-template>
+      </div>
+    </div>
+
+    <div class="detail__sidebar">
+      <div class="card detail__section">
+        <h3>Timeline</h3>
+        <ul class="detail__timeline">
+          <li *ngFor="let event of timeline()">
+            <span class="detail__timeline-dot"></span>
+            <div>
+              <strong>{{ formatEventType(event.eventType) }}</strong>
+              <p>{{ event.description }}</p>
+              <span class="detail__timeline-meta">
+                {{ event.createdAt | date: 'short' }}
+                <ng-container *ngIf="event.actorName"> - {{ event.actorName }}</ng-container>
+              </span>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<ng-template #loadingState>
+  <div class="detail__loading">Loading incident...</div>
+</ng-template>

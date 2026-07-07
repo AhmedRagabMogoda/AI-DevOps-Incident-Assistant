@@ -1,0 +1,82 @@
+<div class="dashboard" *ngIf="!loading(); else loadingState">
+  <header class="dashboard__header">
+    <h1>Dashboard</h1>
+    <p>Real-time incident overview and system health</p>
+  </header>
+
+  <section class="dashboard__stats">
+    <div class="stat card">
+      <span class="stat__label">Total Incidents</span>
+      <span class="stat__value">{{ stats()?.totalIncidents ?? 0 }}</span>
+    </div>
+    <div class="stat card stat--critical">
+      <span class="stat__label">Critical &amp; Open</span>
+      <span class="stat__value">{{ stats()?.criticalOpenCount ?? 0 }}</span>
+    </div>
+    <div class="stat card">
+      <span class="stat__label">CPU Usage</span>
+      <span class="stat__value">{{ health()?.cpuUsagePercent ?? 0 }}%</span>
+    </div>
+    <div class="stat card">
+      <span class="stat__label">Error Rate</span>
+      <span class="stat__value">{{ health()?.errorRatePercent ?? 0 }}%</span>
+    </div>
+  </section>
+
+  <section class="dashboard__charts">
+    <div class="card dashboard__chart-card">
+      <h3>Incidents - Last 14 Days</h3>
+      <div class="dashboard__chart">
+        <app-simple-chart type="line" [config]="trendChartData"></app-simple-chart>
+      </div>
+    </div>
+    <div class="card dashboard__chart-card">
+      <h3>By Severity</h3>
+      <div class="dashboard__chart">
+        <app-simple-chart type="doughnut" [config]="severityChartData"></app-simple-chart>
+      </div>
+    </div>
+  </section>
+
+  <section class="dashboard__bottom">
+    <div class="card dashboard__recent">
+      <h3>Recent Incidents</h3>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Severity</th>
+            <th>Status</th>
+            <th>Detected</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let incident of stats()?.recentIncidents" [routerLink]="['/incidents', incident.id]">
+            <td>{{ incident.title }}</td>
+            <td><app-severity-chip [severity]="incident.severity"></app-severity-chip></td>
+            <td><app-status-badge [status]="incident.status"></app-status-badge></td>
+            <td>{{ incident.detectedAt | date: 'short' }}</td>
+          </tr>
+          <tr *ngIf="!stats()?.recentIncidents?.length">
+            <td colspan="4" class="dashboard__empty">No incidents yet - all quiet.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card dashboard__health">
+      <h3>System Health</h3>
+      <ul class="dashboard__health-list" *ngIf="health() as h">
+        <li><span>Memory</span><span>{{ h.memoryUsedMb }} / {{ h.memoryMaxMb }} MB</span></li>
+        <li><span>Uptime</span><span>{{ h.uptimeSeconds }}s</span></li>
+        <li><span>Requests</span><span>{{ h.requestCount }}</span></li>
+        <li><span>Errors</span><span>{{ h.errorCount }}</span></li>
+        <li><span>Avg Response</span><span>{{ h.avgResponseTimeMs }}ms</span></li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<ng-template #loadingState>
+  <div class="dashboard__loading">Loading dashboard...</div>
+</ng-template>
