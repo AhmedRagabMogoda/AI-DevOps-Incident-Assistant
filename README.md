@@ -2,7 +2,6 @@
 
 An AI-powered incident management platform that detects application errors, classifies severity, uses AI to identify root causes and suggest fixes, alerts the team by email, and visualizes everything in a real-time dashboard.
 
-Built as a hackathon project by **Ahmed**, targeting a DevOps + AI competition.
 
 ---
 
@@ -172,6 +171,4 @@ Documented here rather than hidden, since a "we know exactly what we didn't do a
 - **The log ingestion endpoint uses the same JWT auth as everything else** — a real deployment would want a separate service-account/API-key path for machine-to-machine log shipping.
 - **`/actuator/prometheus` is unauthenticated** — fine within the private Docker network used here, would need restricting (network policy, mTLS, or basic auth) for an internet-facing deployment.
 
-## License
 
-Not specified — add one if you plan to publish this publicly.
